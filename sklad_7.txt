@@ -7,14 +7,20 @@ participant "Сервис склада" as Warehouse
 database "База данных остатков" as DB
 
 Кладовщик -> System: Авторизация в системе
+activate System
 System --> Кладовщик: Успешная авторизация
+deactivate System
 Кладовщик -> System: Открывает раздел "Остатки"
+activate System
 System -> Кладовщик: Запрос критериев поиска
+deactivate System
 
 alt Поиск по конкретному товару
     Кладовщик -> System: Вводит артикул/название товара
     System -> Nomenclature: Проверить существование товара
+    activate Nomenclature
     Nomenclature --> System: Товар найден, ID:
+    deactivate Nomenclature
     System -> Warehouse: Запрос остатков по товару ID:
     
 else Общий просмотр категории
@@ -27,21 +33,32 @@ else Поиск товаров ниже минимального остатка
 end
 
 Warehouse -> DB: SQL-запрос: получить остатки
+activate DB
 DB --> Warehouse: Данные по остаткам
+deactivate DB
 Warehouse --> System: Структурированные данные остатков
-
 System -> System: Форматирование данных\n(группировка по складам/зонам)
+
 System -> Кладовщик: Отображение таблицы остатков\nс фильтрами и сортировкой
 
+
 Кладовщик -> System: Запрос детальной информации\nпо конкретной позиции
+activate System
 System -> Warehouse: Запрос истории движений\nпо товару ID: 
+deactivate System
+activate Warehouse
 Warehouse -> DB: SQL-запрос: история приход/расход
+deactivate Warehouse
+activate DB
 DB --> Warehouse: История движений за период
+deactivate DB
 Warehouse --> System: Данные истории
 System --> Кладовщик: Отображение графика\nи истории движений
 
 Кладовщик -> System: Нажимает "Экспорт в Excel"
+activate System
 System -> System: Формирование отчета
+deactivate System
 System --> Кладовщик: Файл отчета готов к скачиванию
 
 @enduml

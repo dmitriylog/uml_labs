@@ -1,0 +1,243 @@
+@startuml
+title Диаграмма классов "Склад"
+
+'работник - родительский класс
+class Worker {
+	#post_id: String
+	#full_name: String
+	#email: String
+	#syst_login: String
+	#syst_password: String
+	#is_Active: boolean
+	--
+	
+
+
+}
+
+'---наследованные, сотрудники склада
+
+'кладовщик
+class Storekeeper {
+	#warehouseZone:String
+	#shift: String
+	--
+	
+
+
+}
+
+'поставщик
+class Supplier{
+	#supplier_id:Long	
+	#company_name:String
+	#contact_person:String
+	#phone: String
+	#email:String
+	#rating:float
+	'условия оплаты (отсрочки, предоплаты,кредиты и тд)
+	#payment_terms:String 
+	--
+
+}
+
+'менеджер по закупкам
+class ChiefBuyer{
+	#budget_limit:double
+	#better_suppliers:List<Supplier>	
+	--
+
+
+
+
+}
+
+'бухгалтер
+class Accountant{
+	#account_login:String
+	--
+
+	
+
+
+
+}
+
+'система отчетности
+class Report_system{
+	'ключ для работы в системе отчетности(например 1с)
+	#apiKey:String
+	--
+
+
+}
+
+'---создаю сущности для взаимодействия акторов и самого склада
+'продукт
+class Product {
+	#id:Long
+	'уникальный код внутри склада
+	#uniq_code:String
+	#name:String
+	'описание товара
+	#description:String
+	#category: String
+	'штрихкод
+	#barcode:String
+	'минимальный уровень при котором нужно заказывать товар
+	#minLevel:double
+	'максимальный уровень - ограничение товара на складе
+	#maxLevel:double
+	'закупочная цена
+	#purchase_price:double
+	'цена продажи
+	#selling_price:double
+	--
+
+
+
+
+}
+
+'склад
+class Warehouse{
+	#id:Long
+	#name: String
+	#address:String
+	'общая площадь
+	#total_area:double
+	'занятая площадь
+	#occupied_area:double
+	#temperature:String
+	--
+
+
+
+}
+
+'место хранения
+class StorageLocation{
+	#id:Long
+	'код места, на котором товар лежит
+	#place_code:String
+	'зона склада - приемка,разгрузка и тд
+	#zone:String
+	'номер полки
+	#shelf_code:String
+	'номер ячейки
+	#bin_number:String
+	'вместимость
+	#capacity:double
+	'текущая загрузка
+	#current_load:double
+	--
+
+}
+
+'учет остатков
+class Inventory{
+	#id:Long
+	#product_id:Long
+	#location_id:Long
+	'количество в данном месте
+	#quantity: double
+	' номер партии
+	#batch_number:String
+	' дата производства
+	#production_date:Date
+	'срок годности
+	#expiration_date:Date
+	'дата последнего обновления
+	#last_update:Date
+	--
+
+}
+
+'движения
+class Transaction {
+	#id:Long
+	'приход/расход
+	#type:String
+	#dateTime:Date
+	'номер накладной
+	#doc_num:String
+	#employeeId:Long
+	#productId:Long
+	#quantity:double
+	'цена за единицу
+	#unit_price:double
+	#total_price:double	
+	#notes:String
+	--
+
+
+
+
+}
+
+'заказ поставщику
+class PurchaseOrder{
+	#id:Long
+	'внешний номер заказа
+	#order_number:String
+	#order_date:Date
+	'заказчик
+	#supplierId:Long
+	#status:String
+	#expected_delivery:Date
+	#total:double
+	--
+
+
+}
+
+'строка заказа
+class OrderLine{
+	#id:Long
+	#productId:Long
+	#quantity:double
+	#unit_price:double
+	#total:double
+	--
+
+
+
+
+}
+
+
+'пропишу наследование
+Worker <|-- Accountant
+Worker <|-- ChiefBuyer
+Worker <|-- Storekeeper
+
+'далее ассоциации
+Storekeeper -- Transaction : оформляет
+Storekeeper -- Inventory : управляет
+
+ChiefBuyer -- PurchaseOrder : создает
+ChiefBuyer -- Supplier : взаимодействует
+
+Accountant -- Transaction : учитывает
+
+Supplier -- PurchaseOrder : выполняет
+
+Report_system -- Transaction : запрашивает, формирует
+
+'агрегации и композиции
+Warehouse o-- StorageLocation : содержит
+
+Product o-- Inventory : учитывается
+
+PurchaseOrder *-- OrderLine : включает
+
+'многосторонние связи
+StorageLocation -- Inventory : хранит
+Transaction -- Product : затрагивает
+PurchaseOrder -- Product : заказывает через OrderLine
+
+
+
+
+
+@enduml

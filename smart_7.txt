@@ -1,6 +1,9 @@
 @startuml
 title Запуск сценария "Кино"
+
+actor Гость
 actor Владелец
+
 participant "Мобильное\nприложение" as App
 participant "Хаб умного дома" as Hub
 participant "Система сценариев" as Scenes
@@ -10,25 +13,44 @@ participant "Устройства\nклимат-контроля" as Climate
 database "База данных\nнастроек" as DB
 
 Владелец -> App: Открывает приложение Умного дома
+activate App
+Гость -> App: Открывает приложение Умного дома
 App -> Hub: Установка соединения
+deactivate App
 Hub --> App: Соединение установлено
 Владелец -> App: Выбирает сценарий "Кино"
+Гость -> App: Выбирает сценарий "Кино"
 App -> Hub: Запрос на запуск сценария "Кино"
+activate Hub
 Hub -> Scenes: Получить параметры сценария
+deactivate Hub
+activate Scenes
 Scenes -> DB: Запросить настройки сценария
+deactivate Scenes
+activate DB
 DB --> Scenes: Параметры сценария
+deactivate DB
 Scenes --> Hub: Параметры получены
 
 Hub -> Lights: Команда: яркость до 20%
+activate Lights
 Lights --> Hub: Успешно
+deactivate Lights
 Hub -> Media: Команда: включить ТВ и медиаплеер
+activate Media
 Media --> Hub: Успешно
+deactivate Media
 Hub -> Climate: Команда: установить 22°C
+activate Climate
 Climate --> Hub: Успешно
+deactivate Climate
 Hub -> Lights: Команда: выключить верхний свет
+activate Lights
 Lights --> Hub: Успешно
+deactivate Lights
 
 Hub -> App: Сценарий выполнен успешно
 App --> Владелец: Уведомление: "Сценарий 'Кино' активирован"
+App --> Гость: Уведомление: "Сценарий 'Кино' активирован"
 
 @enduml
